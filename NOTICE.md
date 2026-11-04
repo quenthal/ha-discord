@@ -12,3 +12,5 @@ Modified files in this distribution:
 - strings.json: resolve Home Assistant translation references into standalone English text.
 
 Added HACS metadata, English translations, regression tests, validation workflow, and documentation. Other integration source files are retained from the upstream baseline. No affiliation with or endorsement by Home Assistant or Discord is implied.
+
+Discord brand icons are copied unchanged from https://github.com/home-assistant/brands/tree/master/core_integrations/discord. Discord names and marks belong to their respective owner; they identify the supported service.
