@@ -1,0 +1,14 @@
+# Attribution and modifications
+
+Source: Home Assistant Core, Copyright the Home Assistant Authors.
+License: Apache License 2.0, reproduced in LICENSE.md.
+Baseline: tag 2026.10.4, commit 357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b.
+Original path: homeassistant/components/discord/.
+
+Modified files in this distribution:
+
+- notify.py: read local attachments in the executor; use independent memory buffers per destination; close buffers and the client on failures.
+- manifest.json: custom integration version, documentation, issue tracker and maintainer.
+- strings.json: resolve Home Assistant translation references into standalone English text.
+
+Added HACS metadata, English translations, regression tests, validation workflow, and documentation. Other integration source files are retained from the upstream baseline. No affiliation with or endorsement by Home Assistant or Discord is implied.

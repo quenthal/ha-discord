@@ -1,0 +1,19 @@
+{
+  "domain": "discord",
+  "name": "Discord",
+  "codeowners": [
+    "@quenthal"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/quenthal/ha-discord",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "loggers": [
+    "discord"
+  ],
+  "requirements": [
+    "nextcord==3.1.0"
+  ],
+  "version": "1.0.0",
+  "issue_tracker": "https://github.com/quenthal/ha-discord/issues"
+}
