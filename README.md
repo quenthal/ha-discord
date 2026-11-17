@@ -1,6 +1,6 @@
 # Discord for Home Assistant — non-blocking attachments
 
-The official Home Assistant Discord integration, extracted from **Core 2026.10.4** and packaged for installation through **HACS custom repositories**. This is an independent, patched distribution, not an official Home Assistant release or a HACS default-list entry.
+The official Home Assistant Discord integration, extracted from **Core 2026.11.2** and packaged for installation through **HACS custom repositories**. This is an independent, patched distribution, not an official Home Assistant release or a HACS default-list entry.
 
 ## What this fixes
 
@@ -10,7 +10,7 @@ This version validates, opens, reads and closes local attachments in Home Assist
 
 ## Install with HACS
 
-Requires **Home Assistant Core 2026.10.4 or newer**. The source baseline is 2026.10.4; later Core releases may require updates to this custom integration.
+Requires **Home Assistant Core 2026.11.0 or newer**. The source baseline is 2026.11.2; later Core releases may require updates to this custom integration.
 
 1. Open HACS → menu → **Custom repositories**.
 2. Add `https://github.com/quenthal/ha-discord` with type **Integration**.
@@ -26,6 +26,10 @@ The integration deliberately keeps the domain `discord`. The files in `custom_co
 If Discord has not been configured yet, use **Settings → Devices & services → Add integration → Discord** and enter your bot token. See the [official Discord setup instructions](https://www.home-assistant.io/integrations/discord/).
 
 Do not put bot tokens in this repository or GitHub issues.
+
+### Notify entities
+
+As in Core 2026.11, you can add channels, users or DMs as targets under the Discord entry (**Add target**). Each target becomes a notify entity for `notify.send_message`. These entities send text only; use the legacy notify action for attachments and embeds. The attachment fix applies to the legacy action.
 
 ## Verify the fix
 
@@ -63,6 +67,6 @@ Regression tests use real `nextcord==3.1.0` with minimal Home Assistant interfac
 
 ## Source and license
 
-Derived from [home-assistant/core, tag 2026.10.4](https://github.com/home-assistant/core/tree/2026.10.4/homeassistant/components/discord), commit `357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b`. Only the Discord integration was copied, not all of Home Assistant Core. The upstream maintainer listed in that source was `@tkdrob`; this extracted distribution is maintained separately by `@quenthal`.
+Derived from [home-assistant/core, tag 2026.11.2](https://github.com/home-assistant/core/tree/2026.11.2/homeassistant/components/discord), commit `ff5d56b825a0fb66b03d01bc297d49e206cdaba3`. Only the Discord integration was copied, not all of Home Assistant Core. The upstream maintainer listed in that source was `@tkdrob`; this extracted distribution is maintained separately by `@quenthal`.
 
 See [NOTICE.md](NOTICE.md) for the changes and [LICENSE.md](LICENSE.md) for the upstream Apache 2.0 license.

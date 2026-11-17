@@ -1,10 +1,16 @@
 {
   "domain": "discord",
   "name": "Discord",
+  "categories": [
+    "messaging_notifications.chat_apps"
+  ],
   "codeowners": [
     "@quenthal"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/quenthal/ha-discord",
   "integration_type": "service",
   "iot_class": "cloud_push",
@@ -14,6 +20,6 @@
   "requirements": [
     "nextcord==3.1.0"
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "issue_tracker": "https://github.com/quenthal/ha-discord/issues"
 }

@@ -2,7 +2,7 @@
 
 Source: Home Assistant Core, Copyright the Home Assistant Authors.
 License: Apache License 2.0, reproduced in LICENSE.md.
-Baseline: tag 2026.10.4, commit 357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b.
+Baseline: tag 2026.11.2, commit ff5d56b825a0fb66b03d01bc297d49e206cdaba3 (previously 2026.10.4, commit 357cae5c598dfcd7a0ea7dc5b1facccd4ec6037b).
 Original path: homeassistant/components/discord/.
 
 Modified files in this distribution:

@@ -16,6 +16,12 @@ import nextcord
 import pytest
 
 
+class HomeAssistantError(Exception):
+    def __init__(self, *args, translation_key=None, **kwargs):
+        super().__init__(*args)
+        self.translation_key = translation_key
+
+
 @pytest.fixture
 def notify(monkeypatch):
     modules = {
@@ -24,21 +30,36 @@ def notify(monkeypatch):
         "homeassistant.components.notify": {
             "ATTR_DATA": "data", "ATTR_TARGET": "target",
             "BaseNotificationService": object,
+            "NotifyEntity": object, "NotifyEntityDescription": dict,
         },
-        "homeassistant.const": {"CONF_API_TOKEN": "api_token"},
+        "homeassistant.config_entries": {"ConfigSubentry": object},
+        "homeassistant.const": {"CONF_API_TOKEN": "api_token", "CONF_URL": "url"},
         "homeassistant.core": {"HomeAssistant": object},
+        "homeassistant.exceptions": {"HomeAssistantError": HomeAssistantError},
         "homeassistant.helpers": {},
         "homeassistant.helpers.aiohttp_client": {"async_get_clientsession": lambda _: None},
+        "homeassistant.helpers.device_registry": {},
+        "homeassistant.helpers.entity_platform": {"AddConfigEntryEntitiesCallback": object},
         "homeassistant.helpers.typing": {"ConfigType": dict, "DiscoveryInfoType": dict},
+        # Package stub so notify.py's relative imports resolve without __init__.py.
+        "discord_test": {"DiscordConfigEntry": object},
     }
     for name, attributes in modules.items():
         module = ModuleType(name)
         module.__dict__.update(attributes)
         monkeypatch.setitem(sys.modules, name, module)
-    path = Path(__file__).parents[1] / "custom_components/discord/notify.py"
-    spec = importlib.util.spec_from_file_location("discord_notify_test", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    sys.modules["homeassistant.helpers"].device_registry = sys.modules[
+        "homeassistant.helpers.device_registry"
+    ]
+    package = Path(__file__).parents[1] / "custom_components/discord"
+    sys.modules["discord_test"].__path__ = [str(package)]
+    for name in ("const", "notify"):
+        spec = importlib.util.spec_from_file_location(
+            f"discord_test.{name}", package / f"{name}.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        monkeypatch.setitem(sys.modules, spec.name, module)
+        spec.loader.exec_module(module)
     return module
 
 
@@ -178,3 +199,14 @@ async def test_empty_attachment_is_preserved(setup, tmp_path):
     channel.send.side_effect = send
     await service.async_send_message("hello", target=[1], data={"images": [str(path)]})
     assert received == [b""]
+
+
+async def test_discord_error_raises_and_closes_client(setup):
+    service, bot, channel = setup
+    channel.send.side_effect = nextcord.HTTPException(
+        SimpleNamespace(status=500, reason="Server Error"), "failed"
+    )
+    with pytest.raises(HomeAssistantError) as error:
+        await service.async_send_message("hello", target=[1])
+    assert error.value.translation_key == "communication_error"
+    bot.close.assert_awaited_once()
