@@ -210,3 +210,23 @@ async def test_discord_error_raises_and_closes_client(setup):
         await service.async_send_message("hello", target=[1])
     assert error.value.translation_key == "communication_error"
     bot.close.assert_awaited_once()
+
+
+async def test_multiple_images_are_read_in_one_executor_job(setup, tmp_path):
+    service, _, channel = setup
+    paths = []
+    for name in ("a.png", "b.png"):
+        path = tmp_path / name
+        path.write_bytes(name.encode())
+        paths.append(str(path))
+    jobs = []
+
+    async def executor_job(func, *args):
+        jobs.append(func)
+        return await asyncio.to_thread(func, *args)
+
+    service.hass.async_add_executor_job = executor_job
+    await service.async_send_message("hello", target=[1], data={"images": paths})
+    files = channel.send.await_args.kwargs["files"]
+    assert [f.filename for f in files] == ["a.png", "b.png"]
+    assert len(jobs) == 1

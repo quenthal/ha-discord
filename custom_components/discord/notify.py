@@ -105,6 +105,14 @@ class DiscordNotificationService(BaseNotificationService):
             _LOGGER.warning("Cannot read attachment %s: %s", filename, error)
             return None
 
+    def _get_existing_images(self, images: list[str]) -> list[tuple[bytes, str]]:
+        """Return the contents and filename of each readable allowed image."""
+        return [
+            (contents, os.path.basename(image))
+            for image in images
+            if (contents := self.read_file(image)) is not None
+        ]
+
     async def async_get_file_from_url(
         self, url: str, verify_ssl: bool, max_file_size: int
     ) -> bytearray | None:
@@ -191,15 +199,11 @@ class DiscordNotificationService(BaseNotificationService):
                 embeds.append(embed)
 
         if ATTR_IMAGES in data:
-            for image in data.get(ATTR_IMAGES, []):
-                image_bytes = await self.hass.async_add_executor_job(
-                    self.read_file, image
+            images.extend(
+                await self.hass.async_add_executor_job(
+                    self._get_existing_images, data.get(ATTR_IMAGES, [])
                 )
-
-                filename = os.path.basename(image)
-
-                if image_bytes is not None:
-                    images.append((image_bytes, filename))
+            )
 
         if ATTR_URLS in data:
             for url in data.get(ATTR_URLS, []):
